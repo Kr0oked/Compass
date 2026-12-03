@@ -20,7 +20,6 @@ package com.bobek.compass
 
 import android.Manifest.permission.ACCESS_COARSE_LOCATION
 import android.Manifest.permission.ACCESS_FINE_LOCATION
-import android.content.pm.PackageManager.PERMISSION_DENIED
 import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -39,6 +38,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.annotation.RequiresPermission
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationListenerCompat
@@ -55,6 +55,7 @@ import com.bobek.compass.settings.SettingsRepository
 import com.bobek.compass.ui.AppViewModel
 import com.bobek.compass.ui.MainContent
 import com.bobek.compass.ui.compass.CompassViewModel
+import com.bobek.compass.util.LocationProviderSelector
 import com.bobek.compass.util.MathUtils
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
@@ -155,8 +156,7 @@ class MainActivity : ComponentActivity() {
     override fun onPause() {
         super.onPause()
         sensorManager?.unregisterListener(compassSensorEventListener)
-        locationListener?.let { locationManager?.removeUpdates(it) }
-        locationListener = null
+        stopLocationUpdates()
     }
 
     private fun setSensorAccuracy(accuracy: Int) {
@@ -201,20 +201,21 @@ class MainActivity : ComponentActivity() {
     }
 
     private suspend fun handleLocationPermission() {
-        if (accessLocationPermissionDenied()) {
+        if (hasLocationPermission()) {
+            requestLocation()
+        } else {
             compassViewModel.setLocationStatus(LocationStatus.LOADING)
             startAccessLocationPermissionRequestWorkflow()
-        } else {
-            requestLocation()
         }
     }
 
     private suspend fun neverRequestedAccessLocationPermission(): Boolean =
         settingsRepository.getAccessLocationPermissionRequested().first().not()
 
-    private fun accessLocationPermissionDenied() =
-        ContextCompat.checkSelfPermission(this, ACCESS_COARSE_LOCATION) == PERMISSION_DENIED &&
-            ContextCompat.checkSelfPermission(this, ACCESS_FINE_LOCATION) == PERMISSION_DENIED
+    private fun hasLocationPermission() = isGranted(ACCESS_COARSE_LOCATION) || isGranted(ACCESS_FINE_LOCATION)
+
+    private fun isGranted(permission: String) =
+        ContextCompat.checkSelfPermission(this, permission) == PERMISSION_GRANTED
 
     private suspend fun startAccessLocationPermissionRequestWorkflow() {
         if (
@@ -249,8 +250,16 @@ class MainActivity : ComponentActivity() {
 
     private fun launchAccessLocationPermissionRequest() {
         Log.i(TAG, "Requesting location permission")
-        accessLocationPermissionRequest.launch(arrayOf(ACCESS_COARSE_LOCATION, ACCESS_FINE_LOCATION))
+        accessLocationPermissionRequest.launch(requestedLocationPermissions())
     }
+
+    // Fine is only declared up to Android 11 (see AndroidManifest.xml); from Android 12 on, coarse also covers GPS
+    private fun requestedLocationPermissions(): Array<String> =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            arrayOf(ACCESS_COARSE_LOCATION)
+        } else {
+            arrayOf(ACCESS_COARSE_LOCATION, ACCESS_FINE_LOCATION)
+        }
 
     private val compassSensorEventListener =
         object : SensorEventListener {
@@ -294,8 +303,7 @@ class MainActivity : ComponentActivity() {
                     return
                 }
 
-        locationListener?.let { locationManager.removeUpdates(it) }
-        locationListener = null
+        stopLocationUpdates()
 
         if (
             ContextCompat.checkSelfPermission(this, ACCESS_COARSE_LOCATION) != PERMISSION_GRANTED &&
@@ -312,35 +320,68 @@ class MainActivity : ComponentActivity() {
             return
         }
 
-        val provider =
-            getBestLocationProvider()
-                ?: run {
-                    Log.w(TAG, "No LocationProvider available")
-                    compassViewModel.setLocationStatus(LocationStatus.NOT_PRESENT)
-                    showErrorDialog(AppError.NO_LOCATION_PROVIDER_AVAILABLE)
-                    return
-                }
+        val providers = selectLocationProviders(locationManager)
+        if (providers.isEmpty()) {
+            Log.w(TAG, "No LocationProvider available")
+            compassViewModel.setLocationStatus(LocationStatus.NOT_PRESENT)
+            showErrorDialog(AppError.NO_LOCATION_PROVIDER_AVAILABLE)
+            return
+        }
 
-        compassViewModel.setLocationStatus(LocationStatus.LOADING)
-        val listener = createLocationListener(locationManager)
-        locationListener = listener
-        locationManager.requestLocationUpdates(provider, 0L, 0f, listener, Looper.getMainLooper())
+        val hasLocation = applyNewestLastKnownLocation(locationManager, providers)
+        if (!hasLocation) compassViewModel.setLocationStatus(LocationStatus.LOADING)
+        requestFirstFixFromAll(locationManager, providers, hasLocation)
     }
 
-    private fun createLocationListener(locationManager: LocationManager) =
+    private fun selectLocationProviders(locationManager: LocationManager): List<String> =
+        LocationProviderSelector.select(
+            sdkInt = Build.VERSION.SDK_INT,
+            fineGranted = isGranted(ACCESS_FINE_LOCATION),
+            coarseGranted = isGranted(ACCESS_COARSE_LOCATION),
+            enabledProviders = locationManager.getProviders(true),
+        )
+
+    @RequiresPermission(anyOf = [ACCESS_COARSE_LOCATION, ACCESS_FINE_LOCATION])
+    private fun applyNewestLastKnownLocation(locationManager: LocationManager, providers: List<String>): Boolean {
+        val location =
+            providers.mapNotNull { locationManager.getLastKnownLocation(it) }.maxByOrNull { it.elapsedRealtimeNanos }
+                ?: return false
+        setLocation(location)
+        return true
+    }
+
+    @RequiresPermission(anyOf = [ACCESS_COARSE_LOCATION, ACCESS_FINE_LOCATION])
+    private fun requestFirstFixFromAll(
+        locationManager: LocationManager,
+        providers: List<String>,
+        hasLocation: Boolean,
+    ) {
+        val listener = createLocationListener(providers, hasLocation)
+        locationListener = listener
+        providers.forEach { locationManager.requestLocationUpdates(it, 0L, 0f, listener, Looper.getMainLooper()) }
+    }
+
+    private fun createLocationListener(providers: List<String>, hasLocation: Boolean) =
         object : LocationListenerCompat {
+            private val activeProviders = providers.toMutableSet()
+
             override fun onLocationChanged(location: Location) {
-                locationManager.removeUpdates(this)
-                locationListener = null
+                stopLocationUpdates()
                 setLocation(location)
             }
 
             override fun onProviderDisabled(provider: String) {
-                locationManager.removeUpdates(this)
-                locationListener = null
-                compassViewModel.setLocationStatus(LocationStatus.NOT_PRESENT)
+                activeProviders.remove(provider)
+                if (activeProviders.isNotEmpty()) return
+                stopLocationUpdates()
+                if (!hasLocation) compassViewModel.setLocationStatus(LocationStatus.NOT_PRESENT)
             }
         }
+
+    private fun stopLocationUpdates() {
+        locationListener?.let { locationManager?.removeUpdates(it) }
+        locationListener = null
+    }
 
     private fun showErrorDialog(appError: AppError) {
         MaterialAlertDialogBuilder(this)
@@ -350,21 +391,6 @@ class MainActivity : ComponentActivity() {
             .setPositiveButton(R.string.ok) { dialog, _ -> dialog.dismiss() }
             .show()
     }
-
-    private fun getBestLocationProvider(): String? =
-        when {
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                ContextCompat.checkSelfPermission(this, ACCESS_COARSE_LOCATION) == PERMISSION_GRANTED ->
-                LocationManager.FUSED_PROVIDER
-
-            ContextCompat.checkSelfPermission(this, ACCESS_FINE_LOCATION) == PERMISSION_GRANTED ->
-                LocationManager.GPS_PROVIDER
-
-            ContextCompat.checkSelfPermission(this, ACCESS_COARSE_LOCATION) == PERMISSION_GRANTED ->
-                LocationManager.NETWORK_PROVIDER
-
-            else -> null
-        }
 
     private fun setLocation(location: Location) {
         compassViewModel.setLocation(location)

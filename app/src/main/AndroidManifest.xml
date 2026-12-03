@@ -38,7 +38,12 @@
             android:required="false" />
 
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
+    <!-- Only up to Android 11: there GPS needs fine permission, from Android 12 on coarse may use GPS too
+         (Google Play minimum scope location policy). -->
+    <uses-permission
+            android:name="android.permission.ACCESS_FINE_LOCATION"
+            android:maxSdkVersion="30" />
 
     <application
             android:name=".CompassApplication"

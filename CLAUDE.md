@@ -103,8 +103,8 @@ What belongs where, rather than an inventory; a class is named only when it carr
   The compass rose and strip are custom-drawn instruments and intentionally not restyled (their readouts keep the
   plain type scale).
 - **`util/`**: sensor math. Logic without Android dependencies (`CompassReadingCalculator`,
-  `MagneticFieldStrengthFilter`) is kept apart from code that needs Android APIs (`MathUtils`: `SensorManager`
-  remap, `GeomagneticField`), so the former stays unit-testable on the JVM.
+  `MagneticFieldStrengthFilter`, `LocationProviderSelector`) is kept apart from code that needs Android APIs
+  (`MathUtils`: `SensorManager` remap, `GeomagneticField`), so the former stays unit-testable on the JVM.
 
 ### Data Flow
 
@@ -126,9 +126,26 @@ setting, not whether a location fix is in effect yet; `LocationSection` explains
 `assertIsOn`/`assertIsOff` (toggleable semantics), not `assertIsSelected`. Instrumented tests
 (`OPTION_INSTRUMENTED_TEST`) skip the real location request, as they do sensor registration.
 
-`MainActivity` uses `requestLocationUpdates` (not `getCurrentLocation`) to acquire a single location fix, then removes
-the listener immediately after the first result. Location permission is requested once via `registerForActivityResult`.
-The `repeatOnLifecycle(RESUMED)` block re-triggers location handling whenever `trueNorth` changes.
+Location only feeds `GeomagneticField` (declination, expected field strength), so coarse location is plenty. Google
+Play's minimum scope location policy (effective January 27, 2027, for apps targeting API 37+) requires a Play Console
+declaration for `ACCESS_FINE_LOCATION`, hence:
+
+- **Permissions:** `ACCESS_COARSE_LOCATION` on every version; `ACCESS_FINE_LOCATION` only with `maxSdkVersion="30"`,
+  because before Android 12 GPS needs fine permission, which de-Googled devices without a network provider depend on.
+  The request asks for coarse only from Android 12 on. One manifest for Play and F-Droid; store flavors were rejected.
+- **Providers:** `LocationProviderSelector.select` picks every enabled provider the permissions allow, and
+  `MainActivity` listens to all of them at once via `requestLocationUpdates` (not `getCurrentLocation`); the first fix
+  wins and the listener is removed from all. GPS is included with coarse only from Android 12 on: without Google Play
+  services the AOSP fused provider never powers up GPS (it didn't even with fine), so fused alone gets no fix on a
+  device without a network provider. Verified on emulators without Play services; the passive provider is never used.
+- **Cached fix:** before the fresh fix, the newest `getLastKnownLocation` of the selected providers is applied
+  immediately, of any age (declination barely changes over hundreds of km or months), and silently replaced by the
+  fresh fix. Nothing is persisted by the app itself.
+- **Not used:** the Android 17 location button, since it only grants precise location for one session and would need
+  a tap each time.
+
+Location permission is requested once via `registerForActivityResult`. The `repeatOnLifecycle(RESUMED)` block
+re-triggers location handling whenever `trueNorth` changes.
 
 ## Magnetic Field Strength
 
