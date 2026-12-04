@@ -261,6 +261,28 @@ class CompassViewModelTest {
         }
 
     @Test
+    fun locationPermissionRequestIsDueOncePerAppStart() {
+        assertTrue(viewModel.consumeLocationPermissionRequest())
+        assertFalse(viewModel.consumeLocationPermissionRequest())
+    }
+
+    @Test
+    fun switchingTrueNorthOnMakesLocationPermissionRequestDueAgain() {
+        viewModel.consumeLocationPermissionRequest()
+        viewModel.setTrueNorth(false)
+        viewModel.setTrueNorth(true)
+        assertTrue(viewModel.consumeLocationPermissionRequest())
+        assertFalse(viewModel.consumeLocationPermissionRequest())
+    }
+
+    @Test
+    fun keepingTrueNorthOnDoesNotMakeLocationPermissionRequestDue() {
+        viewModel.consumeLocationPermissionRequest()
+        viewModel.setTrueNorth(true)
+        assertFalse(viewModel.consumeLocationPermissionRequest())
+    }
+
+    @Test
     fun setTrueNorthUpdatesFlow() {
         viewModel.setTrueNorth(false)
         assertFalse(viewModel.getTrueNorthFlow().value)

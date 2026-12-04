@@ -125,6 +125,8 @@ constructor(
 
     private val trueNorthFlow = MutableStateFlow(false)
 
+    private var locationPermissionRequestDue = true
+
     private val hapticFeedbackFlow = MutableStateFlow(true)
 
     private val screenOrientationLockedFlow = MutableStateFlow(false)
@@ -257,7 +259,17 @@ constructor(
     override fun getTrueNorthFlow() = trueNorthFlow
 
     override fun setTrueNorth(trueNorth: Boolean) {
+        if (trueNorth && !trueNorthFlow.value) locationPermissionRequestDue = true
         trueNorthFlow.value = trueNorth
+    }
+
+    /**
+     * Returns whether the location permission may be requested now, and if so, uses that up: once per app start and
+     * once each time the user switches true north on. Returning to the foreground never asks again, since even an
+     * automatically denied request briefly pauses the activity and would otherwise request again in a loop.
+     */
+    fun consumeLocationPermissionRequest(): Boolean = locationPermissionRequestDue.also {
+        locationPermissionRequestDue = false
     }
 
     override fun getHapticFeedbackFlow() = hapticFeedbackFlow

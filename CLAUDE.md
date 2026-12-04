@@ -144,8 +144,11 @@ declaration for `ACCESS_FINE_LOCATION`, hence:
 - **Not used:** the Android 17 location button, since it only grants precise location for one session and would need
   a tap each time.
 
-Location permission is requested once via `registerForActivityResult`. The `repeatOnLifecycle(RESUMED)` block
-re-triggers location handling whenever `trueNorth` changes.
+The `repeatOnLifecycle(RESUMED)` block re-triggers location handling on every resume and whenever `trueNorth` changes,
+but the permission (`registerForActivityResult`) is only requested when
+`CompassViewModel.consumeLocationPermissionRequest` allows it: once per app start and once each time the user switches
+true north on. Otherwise a missing permission just shows "permission denied". Requesting on every resume looped
+endlessly after a denial, since even an automatically denied request briefly pauses the activity.
 
 ## Magnetic Field Strength
 

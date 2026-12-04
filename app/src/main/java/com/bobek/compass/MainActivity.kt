@@ -201,11 +201,13 @@ class MainActivity : ComponentActivity() {
     }
 
     private suspend fun handleLocationPermission() {
-        if (hasLocationPermission()) {
-            requestLocation()
-        } else {
-            compassViewModel.setLocationStatus(LocationStatus.LOADING)
-            startAccessLocationPermissionRequestWorkflow()
+        when {
+            hasLocationPermission() -> requestLocation()
+            compassViewModel.consumeLocationPermissionRequest() -> {
+                compassViewModel.setLocationStatus(LocationStatus.LOADING)
+                startAccessLocationPermissionRequestWorkflow()
+            }
+            else -> compassViewModel.setLocationStatus(LocationStatus.PERMISSION_DENIED)
         }
     }
 
@@ -240,6 +242,7 @@ class MainActivity : ComponentActivity() {
             }
             .setNegativeButton(R.string.no_thanks) { dialog, _ ->
                 Log.i(TAG, "Continuing without requesting location permission")
+                compassViewModel.setLocationStatus(LocationStatus.PERMISSION_DENIED)
                 lifecycleScope.launch {
                     settingsRepository.setAccessLocationPermissionRequested(true)
                 }
