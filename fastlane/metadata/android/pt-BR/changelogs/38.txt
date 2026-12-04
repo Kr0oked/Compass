@@ -1,0 +1,4 @@
+- O norte verdadeiro agora precisa apenas da sua localização aproximada
+- O norte verdadeiro agora também funciona em dispositivos sem o Google Play Services
+- Corrigidas as solicitações repetidas de permissão de localização após negar o acesso
+- As configurações agora podem ser tocadas em toda a largura

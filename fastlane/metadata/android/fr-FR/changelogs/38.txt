@@ -1,0 +1,4 @@
+- Le Nord géographique n'a plus besoin que de votre position approximative
+- Le Nord géographique fonctionne désormais aussi sur les appareils sans services Google Play
+- Correction des demandes répétées d'autorisation de localisation après un refus
+- Les paramètres peuvent désormais être touchés sur toute leur largeur

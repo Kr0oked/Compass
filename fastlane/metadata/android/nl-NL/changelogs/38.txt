@@ -1,0 +1,4 @@
+- Het ware noorden heeft nu alleen nog je geschatte locatie nodig
+- Het ware noorden werkt nu ook op apparaten zonder Google Play-services
+- Herhaalde verzoeken om locatietoestemming na weigeren opgelost
+- Instellingen kunnen nu over de volle breedte worden aangetikt

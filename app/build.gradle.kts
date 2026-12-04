@@ -50,8 +50,8 @@ android {
         applicationId = "com.bobek.compass"
         minSdk = 24
         targetSdk = 37
-        versionCode = 37
-        versionName = "2.3.0"
+        versionCode = 38
+        versionName = "2.3.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

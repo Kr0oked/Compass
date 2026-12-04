@@ -1,0 +1,4 @@
+- Maantieteellinen pohjoinen tarvitsee nyt vain likimääräisen sijaintisi
+- Maantieteellinen pohjoinen toimii nyt myös laitteissa, joissa ei ole Google Play Palveluita
+- Korjattu toistuvat sijaintiluvan pyynnöt käyttöoikeuden epäämisen jälkeen
+- Asetuksia voi nyt napauttaa koko leveydeltä

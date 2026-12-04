@@ -1,0 +1,4 @@
+- Bắc thực giờ chỉ cần vị trí gần đúng của bạn
+- Bắc thực giờ cũng hoạt động trên thiết bị không có Dịch vụ Google Play
+- Đã sửa lỗi liên tục yêu cầu quyền vị trí sau khi bạn từ chối quyền truy cập
+- Giờ có thể nhấn vào các mục cài đặt trên toàn bộ chiều rộng

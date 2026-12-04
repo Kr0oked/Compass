@@ -1,0 +1,4 @@
+- Geografischer Norden benötigt jetzt nur noch deinen ungefähren Standort
+- Geografischer Norden funktioniert jetzt auch auf Geräten ohne Google Play-Dienste
+- Wiederholte Anfragen der Standortberechtigung nach dem Ablehnen behoben
+- Einstellungen lassen sich jetzt über die gesamte Breite antippen

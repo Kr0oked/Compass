@@ -1,0 +1,4 @@
+- Północ geograficzna wymaga teraz tylko Twojej przybliżonej lokalizacji
+- Północ geograficzna działa teraz także na urządzeniach bez Usług Google Play
+- Naprawiono powtarzające się prośby o uprawnienie do lokalizacji po odmowie dostępu
+- Ustawienia można teraz dotknąć na całej szerokości

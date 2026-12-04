@@ -1,0 +1,4 @@
+- Il nord geografico ora richiede solo la tua posizione approssimativa
+- Il nord geografico ora funziona anche sui dispositivi senza Google Play Services
+- Risolte le richieste ripetute dell'autorizzazione alla posizione dopo il rifiuto
+- Le impostazioni ora si possono toccare su tutta la larghezza

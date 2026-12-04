@@ -1,0 +1,4 @@
+- Utara sebenar kini hanya memerlukan lokasi anggaran anda
+- Utara sebenar kini turut berfungsi pada peranti tanpa perkhidmatan Google Play
+- Membetulkan permintaan kebenaran lokasi berulang selepas akses ditolak
+- Tetapan kini boleh diketik merentasi keseluruhan lebarnya

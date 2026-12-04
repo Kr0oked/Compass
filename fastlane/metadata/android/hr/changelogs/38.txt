@@ -1,0 +1,4 @@
+- Pravi sjever sada treba samo vašu približnu lokaciju
+- Pravi sjever sada radi i na uređajima bez usluga Google Play
+- Ispravljeni ponovljeni zahtjevi za dopuštenje lokacije nakon odbijanja pristupa
+- Postavke se sada mogu dodirnuti cijelom širinom

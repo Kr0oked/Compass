@@ -1,0 +1,4 @@
+- Gerçek kuzey artık yalnızca yaklaşık konumunuza ihtiyaç duyuyor
+- Gerçek kuzey artık Google Play Hizmetleri olmayan cihazlarda da çalışıyor
+- Erişim reddedildikten sonra konum izninin tekrar tekrar istenmesi düzeltildi
+- Ayarlara artık tüm genişlikleri boyunca dokunulabiliyor

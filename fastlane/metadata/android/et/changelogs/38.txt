@@ -1,0 +1,4 @@
+- Geograafiline põhjasuund vajab nüüd ainult sinu ligikaudset asukohta
+- Geograafiline põhjasuund töötab nüüd ka seadmetes, kus pole Google Play teenuseid
+- Parandatud korduvad asukohaloa päringud pärast juurdepääsu keelamist
+- Seadeid saab nüüd puudutada kogu nende laiuses

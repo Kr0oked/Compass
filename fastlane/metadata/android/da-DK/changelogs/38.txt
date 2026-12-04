@@ -1,0 +1,4 @@
+- Sand nord kræver nu kun din omtrentlige placering
+- Sand nord virker nu også på enheder uden Google Play-tjenester
+- Rettet gentagne anmodninger om placeringstilladelse efter afvisning
+- Indstillinger kan nu trykkes på i hele deres bredde

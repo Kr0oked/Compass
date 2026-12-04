@@ -1,0 +1,4 @@
+- True North now only needs your approximate location
+- True North now also works on devices without Google Play services
+- Fixed repeated location permission requests after denying access
+- Settings can now be tapped across their full width

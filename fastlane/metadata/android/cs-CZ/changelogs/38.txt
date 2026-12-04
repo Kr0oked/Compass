@@ -1,0 +1,4 @@
+- Skutečný sever nyní potřebuje jen vaši přibližnou polohu
+- Skutečný sever nyní funguje i na zařízeních bez služeb Google Play
+- Opraveny opakované žádosti o oprávnění k poloze po zamítnutí přístupu
+- Položky nastavení lze nyní klepnout po celé šířce

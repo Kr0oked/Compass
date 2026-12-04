@@ -1,0 +1,4 @@
+- Utara sejati kini hanya memerlukan lokasi perkiraan Anda
+- Utara sejati kini juga berfungsi di perangkat tanpa layanan Google Play
+- Memperbaiki permintaan izin lokasi berulang setelah akses ditolak
+- Pengaturan kini dapat diketuk di seluruh lebarnya

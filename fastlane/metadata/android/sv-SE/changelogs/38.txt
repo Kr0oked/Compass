@@ -1,0 +1,4 @@
+- Sann norr behöver nu bara din ungefärliga plats
+- Sann norr fungerar nu även på enheter utan Google Play-tjänster
+- Åtgärdat upprepade förfrågningar om platsbehörighet efter att åtkomst nekats
+- Inställningar kan nu tryckas på över hela sin bredd

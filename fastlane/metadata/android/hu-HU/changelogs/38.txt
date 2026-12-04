@@ -1,0 +1,4 @@
+- A valódi északhoz most már elég a hozzávetőleges helyadatod
+- A valódi észak most már Google Play-szolgáltatások nélküli eszközökön is működik
+- Javítva a helyadat-engedély ismételt kérése a hozzáférés megtagadása után
+- A beállítások most már teljes szélességükben koppinthatók
